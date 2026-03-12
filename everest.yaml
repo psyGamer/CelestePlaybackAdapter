@@ -1,0 +1,6 @@
+- Name: CelestePlaybackAdapter
+  Version: 0.1.0
+  DLL: bin/CelestePlaybackAdapter.dll
+  Dependencies:
+    - Name: EverestCore
+      Version: 1.5935.0
