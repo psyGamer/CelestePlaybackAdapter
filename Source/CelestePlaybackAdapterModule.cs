@@ -10,12 +10,15 @@ using Monocle;
 using TAS;
 using TAS.Input;
 using TAS.Utils;
-using StudioCommunication;
 using TAS.Input.Commands;
+using StudioCommunication;
 
 namespace Celeste.Mod.CelestePlaybackAdapter;
 
 public class CelestePlaybackAdapterModule : EverestModule {
+
+    #region Module Setup
+
     public static CelestePlaybackAdapterModule Instance { get; private set; } = null!;
 
     public override Type SettingsType => typeof(CelestePlaybackAdapterModuleSettings);
@@ -41,31 +44,19 @@ public class CelestePlaybackAdapterModule : EverestModule {
 #endif
     }
 
+    #endregion
+    #region Input Generation
+    
     /*
      * This is where your main logic happens.
      * You'll probably want to build stuff around this for a more complex setup, but this is the bare minimum.
      */
 
     /// This is a short TAS snippet, which will get executed before giving full control to the procedural input generation.
-    private const string Prolog = """
-                                  console load 1
-                                     1
+    private static readonly string[] Prolog = ["console load 1", "1", "89"];
 
-                                  #Start
-                                    89
-
-                                  """;
-
-    private static readonly string[] PrologLines;
-    private static int prologInputs;
-
-    static CelestePlaybackAdapterModule() {
-        var lines = new List<string>();
-        foreach (var line in Prolog.AsSpan().EnumerateLines()) {
-            lines.Add(line.ToString());
-        }
-        PrologLines = lines.ToArray();
-    }
+    /// Speed factor at which the TAS is played. Increase value arbitrarily to go beyond realtime playback.
+    private static float PlaybackSpeed => 2.0f;
 
     private struct Input() {
         /// Buttons which should be pressed.
@@ -99,14 +90,21 @@ public class CelestePlaybackAdapterModule : EverestModule {
         return input;
     }
 
+    #endregion
+    #region Playback Handling
+
     /*
      * Hijack CelesteTAS playback with hooks to perform our own logic.
      * This of course breaks regular TAS playback, but if we'd want that, this mod just shouldn't be loaded.
      */
 
+    private static readonly PropertyInfo p_Manager_PlaybackSpeed = typeof(Manager).GetProperty(nameof(Manager.PlaybackSpeed), BindingFlags.Public | BindingFlags.Static)!;
+
     private Hook? hook_Manager_IsDraft;
     private Hook? hook_InputController_RefreshInputs;
     private Hook? hook_InputController_AdvanceFrame;
+
+    private static int prologInputs;
 
     public override void Load() {
         hook_Manager_IsDraft = new Hook(typeof(Manager).GetMethod("IsDraft", BindingFlags.NonPublic | BindingFlags.Static)!, On_Manager_IsDraft);
@@ -127,6 +125,9 @@ public class CelestePlaybackAdapterModule : EverestModule {
 
     private delegate void orig_InputController_RefreshInputs(InputController self, bool forceRefresh);
     private static void On_InputController_RefreshInputs(orig_InputController_RefreshInputs orig, InputController self, bool forceRefresh) {
+        // Forward playback speed
+        p_Manager_PlaybackSpeed.SetValue(null, PlaybackSpeed);
+
         if (!self.NeedsReload && !forceRefresh) {
             // Fill stored inputs with padding values
             while (self.Inputs.Count <= self.CurrentFrameInTas) {
@@ -140,7 +141,7 @@ public class CelestePlaybackAdapterModule : EverestModule {
 
         // Read in prolog
         try {
-            self.ReadLines(PrologLines, "<internal>", 0, 0, 0, 0);
+            self.ReadLines(Prolog, "<internal>", 0, 0, 0, 0);
         } catch (Exception ex) {
             Logger.LogDetailed(ex, nameof(CelestePlaybackAdapterModule));
             self.Clear();
@@ -249,4 +250,6 @@ public class CelestePlaybackAdapterModule : EverestModule {
         MouseCommand.SetMouseState();
         MInput.UpdateVirtualInputs();
     }
+
+    #endregion
 }
