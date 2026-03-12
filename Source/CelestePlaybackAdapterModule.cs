@@ -21,19 +21,6 @@ public class CelestePlaybackAdapterModule : EverestModule {
 
     public static CelestePlaybackAdapterModule Instance { get; private set; } = null!;
 
-    public override Type SettingsType => typeof(CelestePlaybackAdapterModuleSettings);
-
-    public static CelestePlaybackAdapterModuleSettings Settings =>
-        (CelestePlaybackAdapterModuleSettings)Instance._Settings;
-
-    public override Type SessionType => typeof(CelestePlaybackAdapterModuleSession);
-    public static CelestePlaybackAdapterModuleSession Session => (CelestePlaybackAdapterModuleSession)Instance._Session;
-
-    public override Type SaveDataType => typeof(CelestePlaybackAdapterModuleSaveData);
-
-    public static CelestePlaybackAdapterModuleSaveData SaveData =>
-        (CelestePlaybackAdapterModuleSaveData)Instance._SaveData;
-
     public CelestePlaybackAdapterModule() {
         Instance = this;
 
@@ -56,7 +43,7 @@ public class CelestePlaybackAdapterModule : EverestModule {
     private static readonly string[] Prolog = ["console load 1", "1", "89"];
 
     /// Speed factor at which the TAS is played. Increase value arbitrarily to go beyond realtime playback.
-    private static float PlaybackSpeed => 2.0f;
+    private static float PlaybackSpeed => 1.0f;
 
     private struct Input() {
         /// Buttons which should be pressed.
