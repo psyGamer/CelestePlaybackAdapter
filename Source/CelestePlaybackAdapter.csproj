@@ -5,6 +5,7 @@
         <AssemblyName>CelestePlaybackAdapter</AssemblyName>
         <RootNamespace>Celeste.Mod.CelestePlaybackAdapter</RootNamespace>
         <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
         <CelestePrefix Condition="'$(CelestePrefix)' == '' And Exists('..\..\..\Celeste.dll')">..\..\..</CelestePrefix>
         <CelestePrefix Condition="'$(CelestePrefix)' == ''">lib-stripped</CelestePrefix>
         <ZippedFiles>..\everest.yaml;..\bin\**\*.*;..\Audio\**\*.*;..\Dialog\**\*.*;..\Graphics\**\*.*;..\Ahorn\**\*.*;..\Loenn\**\*.*</ZippedFiles>
@@ -26,6 +27,9 @@
         <PackageReference Include="CelesteMod.Publicizer" Version="*" CelesteAssembly="$(CelestePrefix)\Celeste.dll" />
         <Reference Include="$(CelestePrefix)\MMHOOK_Celeste.dll" Private="false" />
         <Reference Include="$(CelestePrefix)\FNA.dll" Private="false" />
+
+        <Reference Include="..\..\Cache\CelesteTAS.CelesteTAS-EverestInterop.dll" />
+        <Reference Include="..\..\Cache\CelesteTAS.StudioCommunication.dll" />
     </ItemGroup>
 
     <Target Name="CopyFiles" AfterTargets="Build" Inputs="$(OutputPath)\$(AssemblyName).dll;$(OutputPath)\$(AssemblyName).pdb" Outputs="..\bin\$(AssemblyName).dll;..\bin\$(AssemblyName).pdb">
